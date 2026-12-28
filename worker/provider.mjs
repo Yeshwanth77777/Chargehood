@@ -1,0 +1,9 @@
+const TYPES={EV_CONNECTOR_TYPE_TYPE_2:'type2',EV_CONNECTOR_TYPE_CCS_COMBO_2:'ccs2',EV_CONNECTOR_TYPE_J1772:'type1',EV_CONNECTOR_TYPE_CHADEMO:'chademo',EV_CONNECTOR_TYPE_UNSPECIFIED_GB_T:'gbt'};
+const LABELS={type2:'Type 2 AC',ccs2:'CCS2',type1:'Type 1',chademo:'CHAdeMO',gbt:'GB/T',unknown:'Connector not specified'};
+export function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'?u.href:null;}catch{return null;}}
+export function normalizePlaces(data,now=Date.now()){
+ return (Array.isArray(data.places)?data.places:[]).filter(p=>p.id&&Number.isFinite(p.location?.latitude)&&Number.isFinite(p.location?.longitude)).map(p=>{
+  const connectors=(p.evChargeOptions?.connectorAggregation||[]).map(c=>{const type=TYPES[c.type]||'unknown';return {type,label:LABELS[type],power:Number.isFinite(c.maxChargeRateKw)?c.maxChargeRateKw:null,count:Number.isInteger(c.count)&&c.count>=0?c.count:null,available:Number.isInteger(c.availableCount)&&c.availableCount>=0?c.availableCount:null,outOfService:Number.isInteger(c.outOfServiceCount)?c.outOfServiceCount:null,updatedAt:typeof c.availabilityLastUpdateTime==='string'?c.availabilityLastUpdateTime:null};});
+  return {id:'google-'+p.id,placeId:p.id,real:true,name:p.displayName?.text||'EV charging station',area:'Bengaluru',address:p.formattedAddress||'',operator:'Google Places listing',lat:p.location.latitude,lng:p.location.longitude,connectors,sourceName:'Google Maps',sourceUrl:safeHttps(p.googleMapsUri)||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.displayName?.text||'EV charging')}&query_place_id=${encodeURIComponent(p.id)}`,sourceReviewedAt:null,retrievedAt:new Date(now).toISOString(),hours:'Check current access hours with the operator',price:null,amenities:[],attributions:(p.attributions||[]).map(a=>({name:a.provider||'',url:safeHttps(a.providerUri)}))};
+ });
+}

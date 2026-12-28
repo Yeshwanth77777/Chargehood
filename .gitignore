@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+dist/.openai/
+
+.data/
+
+dist/drizzle/

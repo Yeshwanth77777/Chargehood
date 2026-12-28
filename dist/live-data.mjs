@@ -1,0 +1,28 @@
+export const BENGALURU={lat:12.9716,lng:77.5946};
+export const STATION_REVIEW_DATE='2026-11-11';
+export const BENGALURU_STATIONS=[
+{id:'real-zeon-orion',name:'Zeon × TATA.ev · Orion Mall',area:'Rajajinagar',operator:'Zeon Charging',address:'Orion Mall, Dr Rajkumar Road, Rajajinagar, Bengaluru 560055',lat:13.009531139636804,lng:77.5546134619713,connectors:[{type:'ccs2',label:'CCS2',power:120,count:2},{type:'type2',label:'Type 2 AC',power:22,count:2},{type:'ccs2',label:'CCS2',power:60,count:2}],sourceUrl:'https://zeoncharging.com/ev-charging-zeon-x-tata-ev-bengaluru-orion-mall-vivekananda-college-560055',sourceName:'Zeon operator directory',hours:'Listed as 24 hours; confirm access',amenities:['Restroom','Shopping','Café']},
+{id:'real-zeon-ecoworld',name:'Zeon · RMZ Ecoworld',area:'Bellandur',operator:'Zeon Charging',address:'RMZ Ecoworld, Adarsh Palm Retreat, Bellandur, Bengaluru 560103',lat:12.9208153,lng:77.6861796,connectors:[{type:'ccs2',label:'CCS2',power:50,count:1}],sourceUrl:'https://zeoncharging.com/ev-charging-bengaluru-rmz-ecoworld-zeon-charging-station-adarsh-palm-retreat-bellandur-bengaluru-karnataka-india-560103',sourceName:'Zeon operator directory',hours:'Listed as 24 hours; confirm campus access',amenities:['Restroom','Restaurant','Seating']},
+{id:'real-zeon-millenia',name:'Zeon · RMZ Millenia, Block M1',area:'Ulsoor / Kalhalli',operator:'Zeon Charging',address:'RMZ Millenia, D Bhaskaran Road, Kensington Gardens, Kalhalli, Bengaluru',lat:12.98216267030833,lng:77.62479372453687,connectors:[{type:'ccs2',label:'CCS2',power:24,count:1}],sourceUrl:'https://zeoncharging.com/ev-charging-bengaluru-block-m1-rmz-millenia-kalhalli-560008',sourceName:'Zeon operator directory',hours:'Listed as 24 hours; confirm campus access',amenities:['Café','Restroom','Shopping']},
+{id:'real-zeon-gtworld',name:'Zeon · GT World Mall',area:'Cholourpalya',operator:'Zeon Charging',address:'GT World Mall, Cholourpalya, Bengaluru 560023',lat:12.9733806211641,lng:77.55178559940566,connectors:[{type:'type2',label:'Type 2 AC',power:22,count:1}],sourceUrl:'https://zeoncharging.com/ev-charging-bengaluru-gt-world-mall-cholourpalya-560023',sourceName:'Zeon operator directory',hours:'Listed as 24 hours; confirm mall access',amenities:['Restroom','Shopping','Restaurant']},
+{id:'real-shell-thanisandra',name:'Shell Recharge · Thanisandra',area:'Thanisandra',operator:'Shell Recharge',address:'KR Puram Hobli, Aswathnagara, Bengaluru 560077',lat:13.051611,lng:77.630767,connectors:[{type:'unknown',label:'CCS / Type 1 · confirm variant',power:60,count:5}],sourceUrl:'https://find.shell.com/in/fuel/12589174-thanisandra',sourceName:'Shell operator directory',hours:'Confirm EV access hours with Shell',amenities:['Restroom','Shop','Cafeteria']},
+{id:'real-shell-stc',name:'Shell · Technology Centre',area:'Mahadeva Kodigehalli',operator:'Shell Recharge',address:'KIADB Industrial Park, Bengaluru 562149',lat:13.154358,lng:77.702755,connectors:[{type:'unknown',label:'Type 1 / Type 2 / CCS · confirm variant',power:30,count:14}],sourceUrl:'https://find.shell.com/in/fuel/13031028-shell-technology-center-bnglre/en_US',sourceName:'Shell operator directory',hours:'Listed as 24 hours; confirm visitor access',amenities:['Convenience shop']}
+].map(s=>({...s,real:true,sourceReviewedAt:STATION_REVIEW_DATE,price:null,availability:null}));
+export function haversine(a,b){const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const t=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(t),Math.sqrt(1-t));}
+export function availabilityState(connectors,now=Date.now(),freshMs=10*60*1000){
+ const known=connectors.filter(c=>Number.isInteger(c.available)&&c.available>=0&&Number.isInteger(c.count)&&c.count>=c.available&&Number.isFinite(Date.parse(c.updatedAt)));
+ if(!known.length)return {kind:'unknown',label:'Live status unknown',available:null,updatedAt:null};
+ const fresh=known.filter(c=>now-Date.parse(c.updatedAt)>=-60000&&now-Date.parse(c.updatedAt)<=freshMs);
+ if(!fresh.length)return {kind:'stale',label:'Status out of date',available:null,updatedAt:known.map(c=>c.updatedAt).sort()[0]};
+ const available=fresh.reduce((n,c)=>n+c.available,0),total=fresh.reduce((n,c)=>n+c.count,0),partial=fresh.length<connectors.length;
+ return {kind:available>0?'available':partial?'partial':'unavailable',label:available>0?`${available} connector${available===1?'':'s'} reported available${partial?' · partial':''}`:partial?'No free connectors in partial feed':'No free connectors reported',available,total,partial,updatedAt:fresh.map(c=>c.updatedAt).sort()[0]};
+}
+export function directionsUrl(s){return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.lat+','+s.lng)}&travelmode=driving${s.placeId?'&destination_place_id='+encodeURIComponent(s.placeId):''}`;}
+export function googleMapUrl(station=null){const q=station?`${station.lat},${station.lng}`:'EV charging stations in Bengaluru Karnataka';return `https://maps.google.com/maps?output=embed&q=${encodeURIComponent(q)}&z=${station?15:12}`;}
+export function publicStationMatches(s,f,vehicle,now=Date.now()){
+ const matching=s.connectors.filter(c=>(f.connector==='all'||c.type===f.connector)&&(!f.fast||c.type==='ccs2')&&(!f.compatible||vehicle.connectors.includes(c.type)));
+ const requiresConnector=f.connector!=='all'||f.fast||f.compatible;
+ if(requiresConnector&&!matching.length)return false;
+ const scope=requiresConnector?matching:s.connectors;
+ return `${s.name} ${s.area} ${s.operator} ${s.address}`.toLowerCase().includes((f.search||'').trim().toLowerCase())&&(!f.available||availabilityState(scope,now).kind==='available')&&(f.network==='all'||s.operator===f.network);
+}

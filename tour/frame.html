@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chargehood v5 · Guided tour</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%}body{font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#12241d;color:#f8fcf7;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,365px);padding:12px;height:100dvh}iframe{background:white;border-radius:17px;border:0;width:100%;height:100%;min-height:0}aside{min-height:0;display:flex;flex-direction:column;gap:20px;padding:18px 14px 10px 26px;position:relative}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:none}button:focus-visible,select:focus-visible{outline:3px solid #b9f858;outline-offset:2px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:11px;font-weight:750;letter-spacing:1.4px;color:#d6fc8c}
+header i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b1e65b;margin-right:6px}
+#play,#repeat{border:1px solid #46604e;border-radius:30px;padding:8px 12px;font-size:12px;font-weight:600;letter-spacing:0;color:#fff}
+#play:hover,#repeat:hover,#back:hover{background:#345342}
+select{border:1px solid #526859;background:#20372c;padding:12px 9px;border-radius:10px;font-size:14px;font-weight:600;max-width:100%;width:100%}
+nav{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:9px}
+nav button{background:#395346;border-radius:20px;height:5px;padding:0;position:relative}nav button:after{content:"";position:absolute;inset:-6px 0}
+nav button.past{background:#729844}nav button.now{background:#c6fa73}
+main{overflow:auto;flex:1;min-height:0;padding:4px 4px 4px 0;scrollbar-width:thin}
+#crumb{color:#bacaad;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.6;font-weight:700}
+h1{font-size:clamp(26px,2.2vw,37px);letter-spacing:-.045em;line-height:1.08;margin:12px 0 18px}
+p{line-height:1.56;color:#dfe9df;margin:0 0 20px}strong{color:#d6ff89;font-weight:650}
+#try{border-left:2px solid #91bc52;padding-left:13px;color:#c5d6c8;font-size:14px}
+#footnote{font-size:12px;line-height:1.5;color:#b0c5b6}
+#back,#next{border-radius:12px;padding:14px 17px;font-weight:650;font-size:14px}
+#back{border:1px solid #486451}#back:disabled{opacity:.4;cursor:default}#next{background:#cbfa73;color:#152615;flex:1}#next:hover{background:#dbffa0}
+#page{font-size:12px;color:#bed2bf;font-variant-numeric:tabular-nums}.bottom{display:grid;gap:14px}
+#progress{height:3px;position:absolute;left:24px;right:10px;bottom:0;background:#b6e760;transform:scaleX(0);transform-origin:left}
+@media(max-height:720px){aside{gap:13px;padding-top:8px}.bottom{gap:10px}h1{font-size:26px;margin:8px 0 12px}p{font-size:14px;margin-bottom:12px}}
+@media(max-width:820px){body{display:flex;flex-direction:column;gap:6px;padding:5px}iframe{flex:1;min-height:0}aside{height:clamp(255px,39dvh,330px);padding:6px 10px 8px;gap:8px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto}header{grid-column:2;grid-row:1}header span,nav,#footnote,#crumb,.row #page{display:none}.picker{grid-row:1;grid-column:1;min-width:0}select{padding:8px;font-size:13px}main,.bottom{grid-column:1/-1}h1{font-size:21px;margin:0 0 6px}p,#try{font-size:13px;margin-bottom:7px;line-height:1.38}.bottom{display:flex;gap:10px}footer{flex:1;gap:7px}#back,#next{padding:10px;border-radius:9px;font-size:13px}}
+#exit{padding:8px 2px;text-align:left;font-size:14px;letter-spacing:0;font-weight:650}
+#exit:hover{text-decoration:underline}
+@media(max-width:820px){
+ header{gap:6px}#exit{font-size:12px}#play{padding:8px 9px}
+ .picker select{font-size:12px;text-overflow:ellipsis}
+}
+@media(max-width:480px){
+ aside{height:clamp(285px,41dvh,350px);grid-template-rows:auto auto 1fr auto;gap:6px}
+ header{grid-column:1/-1;grid-row:1}.picker{grid-column:1/-1;grid-row:2}
+ #exit{font-size:13px}
+}
+@media(max-height:460px) and (min-width:560px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) 275px}
+ aside{display:flex;gap:6px;height:100%;padding:6px 8px}
+ header,.bottom{display:flex}.picker{width:100%}header{justify-content:space-between}
+ #page,#footnote,#crumb,nav{display:none}#next,#back,#repeat{padding:7px;font-size:11px}
+ h1{font-size:18px}p,#try{font-size:12px}
+}
+</style></head><body>
+<iframe sandbox="allow-scripts allow-forms" title="Chargehood v5 interactive demo" id="app" allow="camera 'none'; geolocation 'none'; microphone 'none'"></iframe>
+<aside><header><button type="button" id="exit" title="Return to Chargehood (Esc)">← Exit tour</button><button id="play">▶ Play tour</button></header>
+<div class="picker"><select id="chapter" aria-label="Jump to a feature"></select><nav aria-label="Features"></nav></div>
+<main aria-live="polite"><div id="crumb"></div><h1></h1><p id="body"></p><p id="try"></p></main>
+<div class="bottom"><div class="row"><button id="repeat">↻ Reset step</button><span id="page"></span></div>
+<footer><button id="back">← Back</button><button id="next">Next →</button></footer>
+<div id="footnote">Practice mode · Each step starts fresh. Exit the tour to return to your workspace.</div></div>
+<div id="progress"></div></aside>
+<script>
+const template=/*APP_SOURCE*/;
+const chapters=['Multi-vehicle garage','Charge by deadline','Recurring reservations','Virtual queue','Smart partial charging','Community reports','Charger reliability','Green impact','Free exploration'];
+const slides=[
+[0,'My garage','One garage, two EVs','Choose <strong>Add vehicle</strong>, select <strong>Sample scooter</strong> and save. The scooter is now active at 45%. Your car still has its own 35% reading.','Try selecting <strong>My electric car</strong>. Watch the battery size, estimated range and supported plugs change.','Show car matches'],
+[0,'Explore / Community demo','Match the active EV','The car is active and <strong>Matches my EV</strong> is on. Type 2 and CCS2 chargers stay in the list. The scooter’s 16A-only spots disappear.','Turn the filter off to compare. Switch vehicles in <strong>My garage</strong> whenever you change rides.','Set a deadline'],
+[1,'Explore / Charge by deadline','Ready by noon','The car starts at 35%. Reaching <strong>80%</strong> requires 18 kWh from its 40 kWh battery. We set tomorrow at noon IST and a <strong>₹250</strong> limit.','Press <strong>Find a slot</strong> to search with your own values, or continue to see this example.','Compare slots'],
+[1,'Charge by deadline / Results','The lowest eligible price','The best eligible demo slot costs <strong>₹213.84</strong>. That includes 18 kWh at ₹11 and an 8% fee. The finish estimate is based on your car’s power limit.','Select a result to review its fixed time and confirm the reservation. Try lowering the budget to ₹200 and searching again.','Repeat a booking'],
+[2,'Community demo / View & book','Mondays and Thursdays','At The Courtyard charger, select a Monday at 10 am IST. Open <strong>Repeat on a weekly schedule</strong>, choose two weeks and check Thursday. Monday repeats automatically.','The preview checks all four dates and shows the estimated series cost. A conflict blocks the whole series.','Show four bookings'],
+[2,'My bookings','Manage a series','Four weekly reservations appear as separate entries. Each one is for <strong>one hour</strong>. The most recently added date appears first.','Choose <strong>Cancel</strong> for one date, or <strong>Cancel series</strong> for all remaining reservations. Both ask for confirmation.','Find a full slot'],
+[3,'Community demo / View & book','What if 10 am is full?','This example already has a booking at The Courtyard charger tomorrow at 10 am. The regular time picker shows free hours. <strong>Prefer a full slot?</strong> lists the occupied hour separately.','Choose <strong>Join queue</strong>. In this offline example, you act as both the original booker and the waiting driver.','Join the queue'],
+[3,'My bookings / Virtual queue','First in line','You are in <strong>position 1</strong>. The displayed wait estimates when the bay will be free. To get the exact requested hour, the original booking must be released early.','Keep the app open. Cancel the original reservation below the queue to see the alert, or continue to simulate that release.','Release the slot'],
+[3,'My bookings / Port released','A two-minute hold','The original booking was cancelled. The <strong>Claim</strong> button now counts down in real time. The hold ends in two minutes or at the scheduled start, whichever comes first.','Press <strong>Claim</strong>, review the slot and confirm. If the timer runs out, use <strong>Reset step</strong> to try again.','Plan a trip'],
+[4,'Trip planner','How much charge is enough?','For <strong>120 km</strong> at 14 kWh per 100 km, the car needs 16.8 kWh. It starts with 14 kWh and should keep 6 kWh in reserve. That leaves an <strong>8.8 kWh</strong> shortfall.','Adjust distance or reserve and select <strong>Calculate charging needs</strong>. The next step compares options for the original trip.','Compare top-ups'],
+[4,'Trip planner / Charge just enough','Stop at 37%','The example reaches its 15% reserve at <strong>km 57.1</strong>. Adding 8.8 kWh brings it to 37%, enough to finish with 15% remaining. A 60 kW charger takes about <strong>9 minutes</strong>.','The 7.4 kW option takes 72 minutes and costs ₹104.54, compared with ₹180.58 for the faster stop. Offline stops are illustrative. Use the Node edition for road routing.','Write a report'],
+[5,'Charger card / Reports','Tell other drivers','Open <strong>Reports</strong> on a charger card. Here The Courtyard charger gets a working status, five stars and an observed price of ₹12/kWh. A photo is optional.','Press <strong>Save report</strong> to see the update. Offline reports stay private. Sharing with other users requires the Node server and an explicit opt-in.','See the score'],
+[6,'Reports / Reliability','Why 75 out of 100?','The working report and five-star rating each count as a positive vote. Chargehood starts with one positive and one negative vote to soften small samples. That makes <strong>3 of 4 positive</strong>.','Completed charges can raise the score. Cancellations, broken chargers and blocked bays can lower it. A score does not confirm current availability.','Rank the chargers'],
+[6,'Community demo / Most reliable','Compare two stations','The sort menu is set to <strong>Most reliable</strong>. The Courtyard scores 75. Greenview has a sample broken-charger report and a one-star rating, giving it <strong>25</strong>. Unrated chargers follow.','Open either station’s <strong>Reports</strong> to inspect the feedback. Switch to <strong>Lowest price</strong> to see the order change.','Try a session'],
+[7,'My bookings / Demo checkout','What counts as impact?','We reserved My neighbourhood charger, started a session, added <strong>15 demo minutes</strong> and ended it. At 7.4 kW, that delivers 1.85 kWh. The simulated bill is <strong>₹21.98</strong>.','Only paid demo sessions count. Pay with the demo wallet, or continue to see the updated dashboard. No real money moves.','Show green impact'],
+[7,'Green impact','What did that charge save?','This paid session represents about 13 km of driving. With the default assumptions, the app estimates <strong>₹66.12 saved</strong> and <strong>0.7 kg CO₂ avoided</strong>. The chart groups payments by month.','Open <strong>Edit assumptions</strong> to change petrol price, mileage or emission factors. These are estimates, not measured emissions.','Explore freely'],
+[8,'All eight features','Your turn','This practice workspace has a car and scooter, one paid session, a sample report and a reservation at The Courtyard charger tomorrow at 10 am.','Try joining the queue, booking another day or changing vehicles. Use the menu above to revisit any example. Changes disappear when you reset a step or close the tour.','Restart tour']
+];
+const q=s=>document.querySelector(s);
+let frame=q('#app');
+function exitTour(){pause();parent.postMessage({type:'chargehood-exit-tour'},'*')}
+q('#exit').onclick=exitTour;
+let current=0,playing=false,scheduled,animation;
+const first=i=>slides.findIndex(a=>a[0]===i);
+chapters.forEach((title,i)=>{
+ q('#chapter').add(new Option((i<8?'0'+(i+1)+'   ·   ':'')+title,i));
+ if(i<8){const el=document.createElement('button');el.title=title;el.ariaLabel=title;el.onclick=()=>go(first(i));q('nav').append(el)}
+});
+function pause(){playing=false;clearTimeout(scheduled);animation?.cancel();q('#play').textContent='▶ Play tour'}
+function timer(){
+ clearTimeout(scheduled);animation?.cancel();
+ if(!playing)return;
+ animation=q('#progress').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:14000});
+ scheduled=setTimeout(()=>go(current+1,true),14000);
+}
+function go(i,auto=false){
+ if(!auto||i>=16)pause();clearTimeout(scheduled);animation?.cancel();
+ current=i%slides.length;
+ const [ch,path,title,body,tip,next]=slides[current];
+ q('#chapter').value=ch;
+ Array.from(q('nav').children).forEach((el,j)=>el.className=j<ch?'past':j===ch?'now':'');
+ q('#crumb').textContent=path;q('h1').textContent=title;q('#body').innerHTML=body;q('#try').innerHTML=tip;
+ q('#page').textContent=current===16?'Free exploration':'Step '+(current+1)+' of 16';
+ q('#next').textContent=next+'  →';q('#back').disabled=!current;
+ q('main').scrollTop=0;
+ // A new frame discards timers and unsaved practice data without adding history entries.
+ const fresh=frame.cloneNode(false);
+ fresh.removeAttribute('data-step');
+ fresh.srcdoc=template.replace('__STEP__',String(current));
+ frame.replaceWith(fresh);frame=fresh;
+}
+window.addEventListener('message',e=>{
+ if(e.source!==frame.contentWindow||e.data?.n!==current)return;
+ if(e.data.type==='pause')pause();
+ if(e.data.type==='exit')exitTour();
+ if(e.data.type==='shown'){frame.dataset.step=current;timer()}
+ if(e.data.type==='failed'){pause();q('#try').textContent='Could not load this example. Select Reset step to retry.'}
+});
+q('#chapter').onchange=e=>go(first(+e.target.value));
+q('#play').onclick=()=>{if(playing){pause();return}if(current===16)go(0);playing=true;q('#play').textContent='Ⅱ Pause';timer()};
+q('#next').onclick=()=>go(current+1);q('#back').onclick=()=>go(Math.max(0,current-1));q('#repeat').onclick=()=>go(current);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')exitTour();if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(Math.max(0,current-1))});
+go(0);
+</script></body></html>
